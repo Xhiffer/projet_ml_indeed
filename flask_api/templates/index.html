@@ -1,5 +1,5 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="fr">
 
 <head>
   <meta charset="utf-8">
@@ -8,11 +8,11 @@
   <meta name="description" content="">
   <meta name="author" content="">
 
-  <title>Indeed - salaires tech</title>
+  <title>Salaires tech - Tableau de bord</title>
 
   <!-- Custom fonts for this template-->
   <link href="/static/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
-  <link href="https://onts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i" rel="stylesheet">
 
   <!-- Custom styles for this template-->
   <link href="/static/css/sb-admin-2.min.css" rel="stylesheet">
@@ -30,50 +30,7 @@
       <!-- Main Content -->
       <div id="content">
 
-        <!-- Topbar -->
-        <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
-
-          <!-- Topbar Search -->
-          <form class="d-none d-sm-inline-block form-inline mr-auto ml-md-3 my-2 my-md-0 mw-100 navbar-search">
-            <div class="input-group">
-              <input type="text" class="form-control bg-light border-0 small" placeholder="Search for..." aria-label="Search" aria-describedby="basic-addon2">
-              <div class="input-group-append">
-                <button class="btn btn-primary" type="button">
-                  <i class="fas fa-search fa-sm"></i>
-                </button>
-              </div>
-            </div>
-          </form>
-          <!-- bdd link-->
-            <div class="input-group-append">
-              <button class="btn btn-primary" type="button">
-                <a href="/mongodb" ><div class="linkbdd">Indeed database  <img src="/static/img/json.png" alt="Smiley face" height="20" width="20"></div></a>
-              </button>
-            </div>
-
-
-            &nbsp;
-
-            <!-- github link -->
-            <div class="input-group-append">
-              <button class="btn btn-primary" type="button">
-                <a href="https://github.com/Xhiffer/projet_ml_indeed" ><div class="linkgit">GitHub <img src="/static/img/github.png" alt="Smiley face" height="16" width="31"></div></a>
-              </button>
-            </div>
-
-            &nbsp;
-
-            <!-- salaires -->
-            <div class="input-group-append">
-              <button class="btn btn-primary" type="button">
-                <a href="/" ><div class="linkgit">Salaires <img src="/static/img/machine_learning.png" alt="Smiley face" height="20" width="20"></div></a>
-              </button>
-            </div>
-
-            
-        </nav>
-
-        <!-- End of Topbar -->
+{% include "_topbar.html" %}
 
 
 
@@ -98,7 +55,7 @@
           <form method="get" action="/" class="form-inline mb-4">
             <select name="poste" class="custom-select mr-2 mb-2">
               <option value="">Tous les postes</option>
-              {% for p in postes %}<option value="{{ p }}" {% if p == filtres.poste %}selected{% endif %}>{{ p }}</option>{% endfor %}
+              {% for p, libelle in postes.items() %}<option value="{{ p }}" {% if p == filtres.poste %}selected{% endif %}>{{ libelle }}</option>{% endfor %}
             </select>
             <select name="ville" class="custom-select mr-2 mb-2">
               <option value="">Toutes les villes</option>
@@ -116,7 +73,7 @@
           <div class="row">
             <div class="col-xl-3 col-md-6 mb-4">
               <div class="card border-left-primary shadow h-100 py-2"><div class="card-body">
-                <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Annonces</div>
+                <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Annonces dans la sélection</div>
                 <div class="h5 mb-0 font-weight-bold text-gray-800">{{ "{:,}".format(stats.nbr_annonces).replace(",", " ") }}</div>
               </div></div>
             </div>
@@ -128,30 +85,37 @@
             </div>
             <div class="col-xl-3 col-md-6 mb-4">
               <div class="card border-left-success shadow h-100 py-2"><div class="card-body">
-                <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Salaire médian (fourchette basse)</div>
+                <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Salaire médian · bas de fourchette</div>
                 <div class="h5 mb-0 font-weight-bold text-gray-800">{% if stats.mediane_min %}{{ "{:,}".format(stats.mediane_min).replace(",", " ") }}&nbsp;€{% else %}–{% endif %}</div>
               </div></div>
             </div>
             <div class="col-xl-3 col-md-6 mb-4">
               <div class="card border-left-warning shadow h-100 py-2"><div class="card-body">
-                <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Salaire médian (fourchette haute)</div>
+                <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Salaire médian · haut de fourchette</div>
                 <div class="h5 mb-0 font-weight-bold text-gray-800">{% if stats.mediane_max %}{{ "{:,}".format(stats.mediane_max).replace(",", " ") }}&nbsp;€{% else %}–{% endif %}</div>
               </div></div>
             </div>
           </div>
 
+          {% if stats.nbr_salaires == 0 %}
+          <div class="alert alert-info">
+            <i class="fas fa-info-circle mr-1"></i> Aucune annonce de cette sélection n'affiche de salaire : élargissez les filtres pour voir les graphiques.
+          </div>
+          {% else %}
           <!-- Graphiques -->
           <div class="row">
             <div class="col-xl-8 col-lg-7">
               <div class="card shadow mb-4">
                 <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Salaire annuel moyen par ville</h6></div>
-                <div class="card-body"><div style="height: 320px"><canvas id="chartVilles"></canvas></div></div>
+                <div class="card-body"><div style="height: 320px"><canvas id="chartVilles"></canvas></div>
+                  <p class="small text-gray-600 mt-2 mb-0">Les annonces donnent une fourchette (« 35 000 – 45 000 € ») : barre foncée = bas de fourchette, barre claire = haut de fourchette. Survolez une barre pour voir le nombre d'annonces.</p></div>
               </div>
             </div>
             <div class="col-xl-4 col-lg-5">
               <div class="card shadow mb-4">
-                <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Types de contrat (nombre d'annonces)</h6></div>
-                <div class="card-body"><div style="height: 320px"><canvas id="chartContrats"></canvas></div></div>
+                <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Types de contrat</h6></div>
+                <div class="card-body"><div style="height: 320px"><canvas id="chartContrats"></canvas></div>
+                  <p class="small text-gray-600 mt-2 mb-0">Nombre d'annonces de la sélection par type de contrat (une annonce peut en avoir plusieurs).</p></div>
               </div>
             </div>
           </div>
@@ -159,24 +123,27 @@
           <div class="row">
             <div class="col-12">
               <div class="card shadow mb-4">
-                <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Salaire annuel moyen par métier recherché <small class="text-gray-600">(métiers avec au moins 10 salaires)</small></h6></div>
+                <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Salaire annuel moyen par métier recherché <small class="text-gray-600">(du mieux au moins bien payé, métiers avec au moins 10 salaires)</small></h6></div>
                 <div class="card-body"><div style="height: {{ 60 + 28 * stats.par_poste|length }}px"><canvas id="chartPostes"></canvas></div></div>
               </div>
             </div>
           </div>
+
+          {% endif %}
 
           {% if resultats %}
           <!-- Résultats du machine learning -->
           <div class="row">
             <div class="col-lg-5 mb-4">
               <div class="card shadow h-100">
-                <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Tranches de salaire (k-means, k = 3, toutes villes)</h6></div>
+                <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Les 3 tranches de salaire</h6></div>
                 <div class="card-body">
+                  <p class="small text-gray-600">Les salaires (toutes villes) regroupés automatiquement en 3 niveaux par un k-means. Ce sont ces tranches que les modèles essaient de prédire.</p>
                   <table class="table table-sm mb-0">
-                    <thead><tr><th>Tranche</th><th class="text-right">Salaire min moyen</th><th class="text-right">Salaire max moyen</th><th class="text-right">Annonces</th></tr></thead>
+                    <thead><tr><th>Tranche</th><th class="text-right">Bas de fourchette</th><th class="text-right">Haut de fourchette</th><th class="text-right">Annonces</th></tr></thead>
                     <tbody>
                     {% for t in resultats.tranches.tous %}
-                      <tr><td>{{ t.tranche }}</td>
+                      <tr><td>{{ ["Basse", "Moyenne", "Haute", "Très haute"][t.tranche] }}</td>
                           <td class="text-right">{{ "{:,.0f}".format(t.salaire_min).replace(",", " ") }}&nbsp;€</td>
                           <td class="text-right">{{ "{:,.0f}".format(t.salaire_max).replace(",", " ") }}&nbsp;€</td>
                           <td class="text-right">{{ t.quantite }}</td></tr>
@@ -188,20 +155,20 @@
             </div>
             <div class="col-lg-7 mb-4">
               <div class="card shadow h-100">
-                <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Prédire la tranche de salaire : meilleur modèle vs baseline</h6></div>
+                <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Peut-on deviner la tranche de salaire d'une annonce ?</h6></div>
                 <div class="card-body">
                   <table class="table table-sm mb-2">
-                    <thead><tr><th>Jeu de données</th><th>k</th><th>Meilleur modèle</th><th class="text-right">Accuracy test</th><th class="text-right">Baseline</th><th class="text-right">F1 macro</th></tr></thead>
+                    <thead><tr><th>Annonces</th><th class="text-center">Tranches</th><th>Meilleur modèle</th><th class="text-right" title="Part des annonces de test dont la tranche est correctement prédite">Bonnes réponses</th><th class="text-right" title="Score obtenu en répondant toujours la tranche la plus fréquente">Sans modèle</th><th class="text-right" title="Moyenne des scores F1 de chaque tranche : pénalise un modèle qui rate les tranches rares">F1 macro</th></tr></thead>
                     <tbody>
                     {% for m in resultats.modeles %}
-                      <tr><td>{{ m.jeu }}</td><td>{{ m.k }}</td><td>{{ m.meilleur_modele }}</td>
-                          <td class="text-right">{{ "%.2f"|format(m.accuracy_test) }}</td>
-                          <td class="text-right text-gray-600">{{ "%.2f"|format(m.baseline) }}</td>
+                      <tr><td class="text-nowrap">{{ {"tous": "Toutes villes", "idf": "Île-de-France", "province": "Autres villes"}[m.jeu] }}</td><td class="text-center">{{ m.k }}</td><td class="text-nowrap">{{ {"random forest": "Random Forest", "SVM_linear": "SVM linéaire", "SVM_rbf": "SVM (RBF)", "Adaboost": "AdaBoost", "XGBoost": "XGBoost"}.get(m.meilleur_modele, m.meilleur_modele) }}</td>
+                          <td class="text-right font-weight-bold">{{ "%.0f"|format(m.accuracy_test * 100) }}&nbsp;%</td>
+                          <td class="text-right text-gray-600">{{ "%.0f"|format(m.baseline * 100) }}&nbsp;%</td>
                           <td class="text-right">{{ "%.2f"|format(m.f1_macro_test) }}</td></tr>
                     {% endfor %}
                     </tbody>
                   </table>
-                  <p class="small text-gray-600 mb-0">Baseline : toujours prédire la tranche la plus fréquente. Paramètres réglés par validation croisée sur le train ; scores mesurés sur un test jamais vu pendant le réglage.</p>
+                  <p class="small text-gray-600 mb-0">À partir de la ville, du contrat, du niveau d'études, de l'expérience demandée et des mots du titre, le modèle devine la tranche de salaire. « Sans modèle » = toujours répondre la tranche la plus fréquente : c'est le score à battre. Scores mesurés sur 25&nbsp;% d'annonces mises de côté et jamais vues pendant l'entraînement. Survolez les en-têtes pour plus de détails.</p>
                 </div>
               </div>
             </div>
@@ -220,7 +187,7 @@
       <footer class="sticky-footer bg-white">
         <div class="container my-auto">
           <div class="copyright text-center my-auto">
-            <span>Copyright &copy; Indeed salary estimator 2019</span>
+            <span>Projet de formation data, octobre 2019</span>
           </div>
         </div>
       </footer>
@@ -251,7 +218,7 @@
   <script src="/static/vendor/chart.js/Chart.min.js"></script>
 
   <!-- Page level custom scripts -->
-  {% if stats %}
+  {% if stats and stats.nbr_salaires > 0 %}
   <script>window.DASHBOARD = {{ stats|tojson }};</script>
   <script src="/static/js/dashboard.js"></script>
   {% endif %}

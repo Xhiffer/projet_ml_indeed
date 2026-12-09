@@ -26,7 +26,8 @@ def homepage():
                'contrat': request.args.get('contrat', '')}
     return render_template('index.html', stats=dashboard.tableau_de_bord(**filtres),
                            resultats=dashboard.resultats(), filtres=filtres,
-                           postes=dashboard.POSTES, villes=dashboard.VILLES, contrats=dashboard.CONTRATS)
+                           postes=dashboard.POSTE_LIBELLES, villes=dashboard.VILLES, contrats=dashboard.CONTRATS,
+                           active='dashboard')
 
 
 @app.route('/mongodb')
@@ -40,7 +41,7 @@ def datatest():
                .skip((page - 1) * ADS_PER_PAGE)
                .limit(ADS_PER_PAGE))
     return render_template('tables-test.html', questions=ads, len=len(ads),
-                           page=page, pages=pages, total=total)
+                           page=page, pages=pages, total=total, active='annonces')
 
 
 @app.errorhandler(404)

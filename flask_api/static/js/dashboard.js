@@ -35,8 +35,8 @@
       data: {
         labels: rows.map(function (r) { return r.label; }),
         datasets: [
-          { label: 'Salaire min moyen', backgroundColor: BLUE, rows: rows, data: rows.map(function (r) { return r.min; }) },
-          { label: 'Salaire max moyen', backgroundColor: TEAL, rows: rows, data: rows.map(function (r) { return r.max; }) }
+          { label: 'Bas de fourchette (moyenne)', backgroundColor: BLUE, rows: rows, data: rows.map(function (r) { return r.min; }) },
+          { label: 'Haut de fourchette (moyenne)', backgroundColor: TEAL, rows: rows, data: rows.map(function (r) { return r.max; }) }
         ]
       },
       options: salaryOptions(horizontal)

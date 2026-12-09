@@ -1,5 +1,5 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="fr">
 
 <head>
 
@@ -9,7 +9,7 @@
   <meta name="description" content="">
   <meta name="author" content="">
 
-  <title>SB Admin 2 - Tables</title>
+  <title>Salaires tech - Toutes les annonces</title>
 
   <!-- Custom fonts for this template -->
   <link href="/static/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
@@ -35,63 +35,43 @@
       <!-- Main Content -->
       <div id="content">
 
-        <!-- Topbar -->
-        <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
-
-          <!-- Sidebar Toggle (Topbar) -->
-          <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3">
-            <i class="fa fa-bars"></i>
-          </button>
-
-          <!-- Topbar Search -->
-          <form class="d-none d-sm-inline-block form-inline mr-auto ml-md-3 my-2 my-md-0 mw-100 navbar-search">
-            <div class="input-group">
-              <input type="text" class="form-control bg-light border-0 small" placeholder="Search for..." aria-label="Search" aria-describedby="basic-addon2">
-              <div class="input-group-append">
-                <button class="btn btn-primary" type="button">
-                  <i class="fas fa-search fa-sm"></i>
-                </button>
-              </div>
-            </div>
-          </form>
-        </nav>
-        <!-- End of Topbar -->
+{% include "_topbar.html" %}
 
         <!-- Begin Page Content -->
         <div class="container-fluid">
 
           <!-- Page Heading -->
-          <h1 class="h3 mb-2 text-gray-800">Tables</h1>
-          <p class="mb-4">mongodb database: {{ total }} job ads, page {{ page }} of {{ pages }}.</p>
+          <h1 class="h3 mb-2 text-primary">Toutes les annonces</h1>
+          <p class="mb-4 text-gray-600">{{ "{:,}".format(total).replace(",", " ") }} annonces scrapées sur indeed.fr, lues depuis MongoDB. Page {{ page }} sur {{ pages }} (100 annonces par page) : le tri et la recherche du tableau portent sur la page affichée.</p>
 
           <!-- DataTales Example -->
           <div class="card shadow mb-4">
             <div class="card-header py-3">
-              <h6 class="m-0 font-weight-bold text-primary">DataTables Example</h6>
+              <h6 class="m-0 font-weight-bold text-primary">Annonces (ville de recherche, titre, entreprise, contrat, date de publication estimée, salaire affiché)</h6>
             </div>
             <div class="card-body">
               <div class="table-responsive">
                 <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
                   <thead>
                     <tr>
-                      <th>ville</th>
-                      <th>titre</th>
-                      <th>entreprise</th>
-                      <th>adresse</th>
-                      <th>contrat</th>
-                      <th>date</th>
-                      <th>salaire</th>
+                      <th>Ville</th>
+                      <th>Titre</th>
+                      <th>Entreprise</th>
+                      <th>Adresse</th>
+                      <th>Contrat</th>
+                      <th>Publiée le</th>
+                      <th>Salaire</th>
                     </tr>
                   </thead>
                   <tfoot>
                     <tr>
-                        <th>ville</th>
-                        <th>titre</th>
-                        <th>entreprise</th>
-                        <th>adresse</th>
-                        <th>contrat</th>
-                        <th>date</th>
-                        <th>salaire</th>
+                        <th>Ville</th>
+                        <th>Titre</th>
+                        <th>Entreprise</th>
+                        <th>Adresse</th>
+                        <th>Contrat</th>
+                        <th>Publiée le</th>
+                        <th>Salaire</th>
                     </tr>
                   </tfoot>
                   <tbody>
@@ -111,11 +91,11 @@
                 <nav aria-label="Pages">
                   <ul class="pagination justify-content-center">
                     <li class="page-item {% if page <= 1 %}disabled{% endif %}">
-                      <a class="page-link" href="?page={{ page - 1 }}">Previous</a>
+                      <a class="page-link" href="?page={{ page - 1 }}">&larr; Précédente</a>
                     </li>
                     <li class="page-item disabled"><span class="page-link">{{ page }} / {{ pages }}</span></li>
                     <li class="page-item {% if page >= pages %}disabled{% endif %}">
-                      <a class="page-link" href="?page={{ page + 1 }}">Next</a>
+                      <a class="page-link" href="?page={{ page + 1 }}">Suivante &rarr;</a>
                     </li>
                   </ul>
                 </nav>
@@ -133,7 +113,7 @@
       <footer class="sticky-footer bg-white">
         <div class="container my-auto">
           <div class="copyright text-center my-auto">
-            <span>Copyright &copy; Your Website 2019</span>
+            <span>Projet de formation data, octobre 2019</span>
           </div>
         </div>
       </footer>
@@ -184,7 +164,7 @@
   <script src="/static/vendor/datatables/dataTables.bootstrap4.min.js"></script>
 
   <!-- Page level custom scripts -->
-  <script src="/static/js/demo/datatables-demo.js"></script>
+  <script src="/static/js/annonces.js"></script>
 
 </body>
 

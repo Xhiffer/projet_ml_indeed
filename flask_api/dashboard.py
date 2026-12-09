@@ -19,6 +19,8 @@ POSTES = ['developpeur', 'business intelligence', 'data scientist', 'data scienc
           'data engineer', 'data architect', 'data protection', 'data manager', 'data concepteur',
           'big data', 'devops', 'web developer', 'full stack developer', 'web architect',
           'front end developer', 'back end developer']
+# Libellés affichés (les valeurs ci-dessus sont celles des recherches Indeed, sans accents)
+POSTE_LIBELLES = {p: ('Développeur' if p == 'developpeur' else p[0].upper() + p[1:]) for p in POSTES}
 
 _cache = {}
 
@@ -73,7 +75,7 @@ def tableau_de_bord(poste='', ville='', contrat=''):
     for p in POSTES:
         sel = filtrer(avec_salaire, poste=p)
         if len(sel) >= 10:  # en dessous de 10 salaires, la moyenne n'a pas de sens
-            par_poste.append({'label': p, 'n': int(len(sel)), 'min': round(sel['min_salaire'].mean()),
+            par_poste.append({'label': POSTE_LIBELLES[p], 'n': int(len(sel)), 'min': round(sel['min_salaire'].mean()),
                               'max': round(sel['max_salaire'].mean())})
     par_poste.sort(key=lambda x: x['min'], reverse=True)
 
