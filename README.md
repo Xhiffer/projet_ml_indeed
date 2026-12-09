@@ -19,12 +19,12 @@ The project has three parts:
 | `scrapping_indeed_V1.ipynb` | Selenium + Firefox scraper. Loops over 17 job queries × 5 locations × 9 contract types and writes each ad to MongoDB (`indeed2.indeed6`). |
 | `Preprocessing_Machine_Learning.ipynb` | Main notebook. Part 1: cleaning and feature extraction with regex. Part 2: k-means salary bands and classifiers (Random Forest, SVM, AdaBoost, XGBoost). |
 | `PreprocessingNLP.ipynb` | Topic extraction from job titles and descriptions (spaCy, TF-IDF, LDA / NMF / LSI). Produces the 20 topic columns. |
-| `PreprocessingNLP_with_kernel.ipynb` | Same notebook with outputs kept and some comments reworded. |
 | `indeed6.7z` | Raw scraped data: `indeed6.json` (≈61 MB unzipped, one ad per line). |
 | `data_preprocessing_v12.7z` | Output of Part 1: `data_preprocessing_v12.csv` (≈57 MB unzipped). |
 | `topic_20bis.csv` | Output of the NLP notebook: 20 NMF topic weights per ad (19,418 rows). |
 | `flask_api/` | Flask dashboard built on the [SB Admin 2](https://startbootstrap.com/theme/sb-admin-2) Bootstrap theme. |
 | `flask_api/static/` | Theme assets (CSS/JS, vendored libraries) and its gulp build. |
+| `requirements.txt` | Python dependencies for the notebooks, scraper and dashboard. |
 
 ## The data
 
@@ -88,17 +88,22 @@ Read these numbers with care. See below.
 - **Salary averages mix internships, CDD and CDI**, and an ad listed in several cities only counts for the first one. The city table is a rough indication, not a market study.
 - **Model results are optimistic.** Hyper-parameters were chosen by cross-validation on the full dataset (test set included), and the band labels come from clustering the very salaries being predicted.
 - **The NLP join is positional.** `topic_20bis.csv` is concatenated to the preprocessed data by row order, so both files must come from the same `indeed6.json` in the same order.
-- **The scraper no longer works.** Indeed's HTML has changed since 2019, and the code uses Selenium 3 APIs (`find_element_by_*`) that were removed in Selenium 4.
+- **The scraper no longer works.** Indeed's HTML has changed since 2019. It also uses `find_element_by_*`, removed in Selenium 4.3, which is why `requirements.txt` pins an older Selenium.
 - **Notebooks don't run top-to-bottom.** Some cells reference variables from commented-out cells (`*_cluster_3`), so re-running them needs some manual fixing.
 
 ## Running it
 
-There is no `requirements.txt`. The project was built with Python 3.7 and Anaconda.
+The project was built in 2019 with Python 3.7 and Anaconda. Use **Python 3.10** today: `requirements.txt` caps scikit-learn, Selenium and pandas below the versions that removed APIs this code uses.
+
+```bash
+python -m venv .venv
+.venvScriptsactivate          # Windows (macOS/Linux: source .venv/bin/activate)
+pip install -r requirements.txt
+```
 
 **Notebooks**
 
 ```bash
-pip install pandas numpy scikit-learn xgboost matplotlib seaborn scipy unidecode spacy jupyter
 python -m spacy download fr_core_news_sm
 7z x indeed6.7z                  # → indeed6.json
 7z x data_preprocessing_v12.7z   # → data_preprocessing_v12.csv (skips Part 1)
@@ -108,7 +113,6 @@ jupyter notebook
 **Dashboard**
 
 ```bash
-pip install flask pymongo pygal
 # needs a local MongoDB on localhost:27017 with the scraped data in database "indeed2"
 cd flask_api
 python flask_api.py              # http://localhost:8080
