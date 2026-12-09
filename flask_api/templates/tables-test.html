@@ -62,7 +62,7 @@
 
           <!-- Page Heading -->
           <h1 class="h3 mb-2 text-gray-800">Tables</h1>
-          <p class="mb-4">mongodb database.</p>
+          <p class="mb-4">mongodb database: {{ total }} job ads, page {{ page }} of {{ pages }}.</p>
 
           <!-- DataTales Example -->
           <div class="card shadow mb-4">
@@ -95,19 +95,30 @@
                     </tr>
                   </tfoot>
                   <tbody>
-                    {%for i in range(0, len)%} 
+                    {% for ad in questions %}
                       <tr>
-                        <td>{{questions[i]['query_ville']}}</td>
-                        <td>{{questions[i]['titre']}}</td>
-                        <td>{{questions[i]['nom_de_la_boite']}}</td>
-                        <td>{{questions[i]['adresse']}}</td>
-                        <td>{{questions[i]['contrat']}}</td>
-                        <td>{{questions[i]['date']}}</td>
-                        <td>{{questions[i]['salaire']}}</td>
+                        <td>{{ ad.get('query_ville', '') }}</td>
+                        <td>{{ ad.get('titre', '') }}</td>
+                        <td>{{ ad.get('nom_de_la_boite', '') }}</td>
+                        <td>{{ ad.get('adresse', '') }}</td>
+                        <td>{{ ad.get('contrat', '') }}</td>
+                        <td>{{ ad.get('date', '') }}</td>
+                        <td>{{ ad.get('salaire', '') }}</td>
                       </tr>
-                    {%endfor%}  
+                    {% endfor %}
                   </tbody>
                 </table>
+                <nav aria-label="Pages">
+                  <ul class="pagination justify-content-center">
+                    <li class="page-item {% if page <= 1 %}disabled{% endif %}">
+                      <a class="page-link" href="?page={{ page - 1 }}">Previous</a>
+                    </li>
+                    <li class="page-item disabled"><span class="page-link">{{ page }} / {{ pages }}</span></li>
+                    <li class="page-item {% if page >= pages %}disabled{% endif %}">
+                      <a class="page-link" href="?page={{ page + 1 }}">Next</a>
+                    </li>
+                  </ul>
+                </nav>
               </div>
             </div>
           </div>

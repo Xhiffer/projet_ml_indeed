@@ -1,0 +1,48 @@
+# docker compose up --build        -> MongoDB + data + dashboard on http://localhost:8080
+# docker compose run --rm pipeline -> re-runs the NLP and ML notebooks, results saved in the repo
+services:
+  mongo:
+    image: mongo:4.4
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongo", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      retries: 20
+
+  load-data:
+    build: .
+    image: projet-ml-indeed
+    working_dir: /app
+    command: ["python", "docker/load_mongo.py"]
+    environment:
+      MONGO_URI: mongodb://mongo:27017
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  web:
+    build: .
+    image: projet-ml-indeed
+    environment:
+      MONGO_URI: mongodb://mongo:27017
+      FLASK_HOST: 0.0.0.0
+    volumes:
+      - ./flask_api/data:/app/flask_api/data:ro   # results exported by the pipeline
+    ports:
+      - "8080:8080"
+    depends_on:
+      load-data:
+        condition: service_completed_successfully
+
+  pipeline:
+    build: .
+    image: projet-ml-indeed
+    working_dir: /app
+    command: ["python", "docker/run_pipeline.py"]
+    volumes:
+      - .:/app
+    profiles: ["pipeline"]
+
+volumes:
+  mongo-data:

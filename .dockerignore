@@ -1,0 +1,8 @@
+.git
+**/node_modules
+**/__pycache__
+**/.ipynb_checkpoints
+.venv
+venv
+indeed6.json
+data_preprocessing_v12.csv

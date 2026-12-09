@@ -1,0 +1,116 @@
+{
+  "nbr_annonces": 19418,
+  "nbr_salaires": 3405,
+  "tranches": {
+    "tous": [
+      {
+        "tranche": 0,
+        "salaire_min": 21124.0,
+        "salaire_max": 23144.0,
+        "quantite": 847
+      },
+      {
+        "tranche": 1,
+        "salaire_min": 42326.0,
+        "salaire_max": 49532.0,
+        "quantite": 2215
+      },
+      {
+        "tranche": 2,
+        "salaire_min": 72000.0,
+        "salaire_max": 85134.0,
+        "quantite": 343
+      }
+    ],
+    "idf": [
+      {
+        "tranche": 0,
+        "salaire_min": 21480.0,
+        "salaire_max": 23265.0,
+        "quantite": 683
+      },
+      {
+        "tranche": 1,
+        "salaire_min": 47244.0,
+        "salaire_max": 54755.0,
+        "quantite": 1639
+      },
+      {
+        "tranche": 2,
+        "salaire_min": 94417.0,
+        "salaire_max": 107002.0,
+        "quantite": 88
+      }
+    ],
+    "province": [
+      {
+        "tranche": 0,
+        "salaire_min": 23060.0,
+        "salaire_max": 26436.0,
+        "quantite": 218
+      },
+      {
+        "tranche": 1,
+        "salaire_min": 37493.0,
+        "salaire_max": 45469.0,
+        "quantite": 745
+      },
+      {
+        "tranche": 2,
+        "salaire_min": 76581.0,
+        "salaire_max": 100402.0,
+        "quantite": 45
+      }
+    ]
+  },
+  "modeles": [
+    {
+      "jeu": "tous",
+      "k": 3,
+      "baseline": 0.65,
+      "meilleur_modele": "random forest",
+      "accuracy_test": 0.82,
+      "f1_macro_test": 0.658
+    },
+    {
+      "jeu": "tous",
+      "k": 4,
+      "baseline": 0.464,
+      "meilleur_modele": "random forest",
+      "accuracy_test": 0.734,
+      "f1_macro_test": 0.687
+    },
+    {
+      "jeu": "idf",
+      "k": 3,
+      "baseline": 0.68,
+      "meilleur_modele": "random forest",
+      "accuracy_test": 0.857,
+      "f1_macro_test": 0.559
+    },
+    {
+      "jeu": "idf",
+      "k": 4,
+      "baseline": 0.446,
+      "meilleur_modele": "random forest",
+      "accuracy_test": 0.723,
+      "f1_macro_test": 0.613
+    },
+    {
+      "jeu": "province",
+      "k": 3,
+      "baseline": 0.738,
+      "meilleur_modele": "SVM_linear",
+      "accuracy_test": 0.825,
+      "f1_macro_test": 0.67
+    },
+    {
+      "jeu": "province",
+      "k": 4,
+      "baseline": 0.631,
+      "meilleur_modele": "random forest",
+      "accuracy_test": 0.73,
+      "f1_macro_test": 0.656
+    }
+  ]
+}

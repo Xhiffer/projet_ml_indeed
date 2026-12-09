@@ -8,7 +8,7 @@
   <meta name="description" content="">
   <meta name="author" content="">
 
-  <title>Indeed - salary deduction</title>
+  <title>Indeed - salaires tech</title>
 
   <!-- Custom fonts for this template-->
   <link href="/static/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
@@ -82,237 +82,136 @@
         <div class="container-fluid">
 
           <!-- Page Heading -->
-          <div class="d-sm-flex align-items-center justify-content-between mb-4">
-            <h1 class="h3 mb-0 text-primary ">Indeed salary estimation</h1>
-            <a href="mailto:matthew.ejaz@gmail.com" class="d-none d-sm-inline-block btn btn-sm btn-primary shadow-sm"><i class="fas fa-download fa-sm text-white-50"></i> Need other info ?</a>
+          <div class="d-sm-flex align-items-center justify-content-between mb-3">
+            <h1 class="h3 mb-0 text-primary">Salaires des métiers du développement et de la data</h1>
           </div>
-          <!-- Need query options comment link les query avec python ? :-->
-          <a class="h4 mb-0 text-primary  ">poste specifications : </a>
-          <div class="dropdown mb-4">
-              <select name = 'poste' class="btn btn-info dropdown-toggle">
-                  <option selected disabled hidden>poste</option>
-                  <option value="">Tout les postes</option>
-                  <option value="developpeur">Développeur</option>
-                  <option value="business intelligence">business intelligence</option>
-                  <option value="data scientist">Data scientist</option>
-                  <option value="data analyst">Data analyst</option>
-              </select>
-              &nbsp;
-              <select name='ville' class="btn btn-info dropdown-toggle">
-                  <option selected disabled hidden>ville</option>
-                  <option value="">Toutes les villes</option>
-                  <option value="nantes">Nantes</option>
-                  <option value="bordeaux">Bordeaux</option>
-                  <option value="ile-de-france">Île-de-France</option>
-                  <option value="lyon">Lyon</option>
-                  <option value="toulouse">Toulouse</option>
-              </select>
-              &nbsp;
-              <select name = 'contrat' class="btn btn-info  dropdown-toggle">
-                  <option selected disabled hidden>Contrat</option>
-                  <option value="">Tout Contrats</option>
-                  <option value="cdi">CDI</option>
-                  <option value="cdd">CDD</option>
-                  <option value="stage">Stage</option>
-                  <option value="freelance">Freelance</option>
-              </select>
-              <div class="btn btn-info ">
-                <a>dates de :</a>
-                <input name = 'date_debut' type="date" value="2018-01-01">
-                <a> à </a>
-                <input name = 'date_fin' type="date" value="2019-10-04">
-              </div>
-              &nbsp;
-              &nbsp;
-              &nbsp;
-              <a onclick="query()" class="btn btn-primary  btn-circle btn-lg">
-                <i class="fas fa-check"></i>
-                <script>
-                  function query() {
-                    var poste = document.getElementsByName("poste")[0].value;
-                    var ville = document.getElementsByName("ville")[0].value;
-                    var contrat = document.getElementsByName("contrat")[0].value;
-                    var date_debut = document.getElementsByName("date_debut")[0].value;
-                    var date_fin = document.getElementsByName("date_fin")[0].value;
-                    window.open('/'+poste+'.'+ville+'.'+contrat+'.'+date_debut+'.'+date_fin,"_self")
-                  }
-                </script>
-              </a>
+          <p class="text-gray-600 mb-4">Annonces indeed.fr scrapées en octobre 2019 dans 5 zones. Salaires annuels bruts affichés dans les annonces (moins d'une annonce sur cinq en donne un).</p>
+
+          {% if not stats %}
+          <div class="alert alert-warning">
+            Pas encore de résultats : lancez le pipeline (<code>docker compose run --rm pipeline</code>) pour générer
+            <code>flask_api/data/annonces.csv</code> et <code>resultats.json</code>.
           </div>
+          {% else %}
 
+          <!-- Filtres -->
+          <form method="get" action="/" class="form-inline mb-4">
+            <select name="poste" class="custom-select mr-2 mb-2">
+              <option value="">Tous les postes</option>
+              {% for p in postes %}<option value="{{ p }}" {% if p == filtres.poste %}selected{% endif %}>{{ p }}</option>{% endfor %}
+            </select>
+            <select name="ville" class="custom-select mr-2 mb-2">
+              <option value="">Toutes les villes</option>
+              {% for code, nom in villes.items() %}<option value="{{ code }}" {% if code == filtres.ville %}selected{% endif %}>{{ nom }}</option>{% endfor %}
+            </select>
+            <select name="contrat" class="custom-select mr-2 mb-2">
+              <option value="">Tous les contrats</option>
+              {% for code, nom in contrats.items() %}<option value="{{ code }}" {% if code == filtres.contrat %}selected{% endif %}>{{ nom }}</option>{% endfor %}
+            </select>
+            <button type="submit" class="btn btn-primary mb-2 mr-2"><i class="fas fa-filter fa-sm"></i> Filtrer</button>
+            <a href="/" class="btn btn-light mb-2">Réinitialiser</a>
+          </form>
 
-
+          <!-- Chiffres clés -->
           <div class="row">
+            <div class="col-xl-3 col-md-6 mb-4">
+              <div class="card border-left-primary shadow h-100 py-2"><div class="card-body">
+                <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Annonces</div>
+                <div class="h5 mb-0 font-weight-bold text-gray-800">{{ "{:,}".format(stats.nbr_annonces).replace(",", " ") }}</div>
+              </div></div>
+            </div>
+            <div class="col-xl-3 col-md-6 mb-4">
+              <div class="card border-left-info shadow h-100 py-2"><div class="card-body">
+                <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Avec un salaire</div>
+                <div class="h5 mb-0 font-weight-bold text-gray-800">{{ "{:,}".format(stats.nbr_salaires).replace(",", " ") }} <small class="text-gray-600">({{ stats.part_salaires }}&nbsp;%)</small></div>
+              </div></div>
+            </div>
+            <div class="col-xl-3 col-md-6 mb-4">
+              <div class="card border-left-success shadow h-100 py-2"><div class="card-body">
+                <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Salaire médian (fourchette basse)</div>
+                <div class="h5 mb-0 font-weight-bold text-gray-800">{% if stats.mediane_min %}{{ "{:,}".format(stats.mediane_min).replace(",", " ") }}&nbsp;€{% else %}–{% endif %}</div>
+              </div></div>
+            </div>
+            <div class="col-xl-3 col-md-6 mb-4">
+              <div class="card border-left-warning shadow h-100 py-2"><div class="card-body">
+                <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Salaire médian (fourchette haute)</div>
+                <div class="h5 mb-0 font-weight-bold text-gray-800">{% if stats.mediane_max %}{{ "{:,}".format(stats.mediane_max).replace(",", " ") }}&nbsp;€{% else %}–{% endif %}</div>
+              </div></div>
+            </div>
+          </div>
 
-            <!-- Area Chart -->
+          <!-- Graphiques -->
+          <div class="row">
             <div class="col-xl-8 col-lg-7">
               <div class="card shadow mb-4">
-                <!-- Card Header - Dropdown -->
-                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-                  <h6 class="m-0 font-weight-bold text-primary">Earnings Overview</h6>
-                </div>
-                <!-- Card Body -->
-                <div class="card-body">
-                  <div class="chart-area">
-                    <div class ='center-graph'>
-                      <!--id="myAreaChart" <canvas >{{pie_chart}}</canvas>--> 
-                      {% block graph %}
-                      <body class="graph">
-                          <div class="container" align="left">
-                            <embed type="image/svg+xml" src={{graph_chart|safe}} style='max-width:300px'/>
-                          </div>
-                      </body>
-                      {% endblock %}
-                    </div>
-                  </div>
-                </div>
+                <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Salaire annuel moyen par ville</h6></div>
+                <div class="card-body"><div style="height: 320px"><canvas id="chartVilles"></canvas></div></div>
               </div>
             </div>
-                <!-- <script src="/static/js/demo/chart-area-demo.js"></script>-->
-            <!-- Pie Chart -->
             <div class="col-xl-4 col-lg-5">
               <div class="card shadow mb-4">
-                <!-- Card Header - Dropdown -->
-                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-                  <h6 class="m-0 font-weight-bold text-primary">Revenue Sources</h6>
-                </div>
-                <!-- Card Body <canvas id="myPieChart"></canvas> -->
-                <div class="card-body">
-                  <div class="chart-pie pt-4 pb-2">
-                      <div class ='center-pie'>
-                        {% block pie %}
-                        <body class="pie">
-                            <div class="container" align="left">
-                              <embed type="image/svg+xml" src={{pie_chart|safe}} style='max-width:200'/>
-                            </div>
-                        </body>
-                        {% endblock %}
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Types de contrat (nombre d'annonces)</h6></div>
+                <div class="card-body"><div style="height: 320px"><canvas id="chartContrats"></canvas></div></div>
               </div>
             </div>
           </div>
 
-
-
-          <!-- Content Row -->
           <div class="row">
-              <!-- Earnings (Monthly) Card Example -->
-              <div class="col-xl-3 col-md-6 mb-4">
-                <div class="card border-left-success shadow h-100 py-2">
-                  <div class="card-body">
-                    <div class="row no-gutters align-items-center">
-                      <div class="col mr-2">
-                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Earnings (Annual)</div>
-                        <div class="h5 mb-0 font-weight-bold text-gray-800">$215,000</div>
-                      </div>
-                      <div class="col-auto">
-                        <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-  
-              <!-- Pending Requests Card Example -->
-              <div class="col-xl-3 col-md-6 mb-4">
-                <div class="card border-left-primary shadow h-100 py-2">
-                  <div class="card-body">
-                    <div class="row no-gutters align-items-center">
-                      <div class="col mr-2">
-                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">last 10 Indeed offers</div>
-                        <div class="h5 mb-0 font-weight-bold text-gray-800">18</div>
-                      </div>
-                      <div class="col-auto">
-                          <img src="/static/img/indeed.png" alt="Smiley face" height="46" width="68">
-                      </div>
-                    </div>
-                  </div>
-                </div>
+            <div class="col-12">
+              <div class="card shadow mb-4">
+                <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Salaire annuel moyen par métier recherché <small class="text-gray-600">(métiers avec au moins 10 salaires)</small></h6></div>
+                <div class="card-body"><div style="height: {{ 60 + 28 * stats.par_poste|length }}px"><canvas id="chartPostes"></canvas></div></div>
               </div>
             </div>
-  
-            <!-- Content Row -->
-
-              <!-- Color System -->
-              <div class="row">
-                <div class="col-lg-6 mb-4">
-                  <div class="card bg-primary text-white shadow">
-                    <div class="card-body">
-                      Primary
-                      <div class="text-white-50 small">#4e73df</div>
-                    </div>
-                  </div>
-                </div>
-                <div class="col-lg-6 mb-4">
-                  <div class="card bg-success text-white shadow">
-                    <div class="card-body">
-                      Success
-                      <div class="text-white-50 small">#1cc88a</div>
-                    </div>
-                  </div>
-                </div>
-                <div class="col-lg-6 mb-4">
-                  <div class="card bg-info text-white shadow">
-                    <div class="card-body">
-                      Info
-                      <div class="text-white-50 small">#36b9cc</div>
-                    </div>
-                  </div>
-                </div>
-                <div class="col-lg-6 mb-4">
-                  <div class="card bg-warning text-white shadow">
-                    <div class="card-body">
-                      Warning
-                      <div class="text-white-50 small">#f6c23e</div>
-                    </div>
-                  </div>
-                </div>
-                <div class="col-lg-6 mb-4">
-                  <div class="card bg-danger text-white shadow">
-                    <div class="card-body">
-                      Danger
-                      <div class="text-white-50 small">#e74a3b</div>
-                    </div>
-                  </div>
-                </div>
-                <div class="col-lg-6 mb-4">
-                  <div class="card bg-secondary text-white shadow">
-                    <div class="card-body">
-                      Secondary
-                      <div class="text-white-50 small">#858796</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-            </div>
-            <div class="col-lg-6 mb-4">
-              <!-- Approach -->
-              <div class = 'card-header-center'>
-                <div class="card shadow mb-4">
-                  <div class="card-header py-3">
-                    <h6 class="m-0 font-weight-bold text-primary">Projet de 1 mois</h6>
-                  </div>
-                  <div class="card-body">
-                    <p>ce site a etais crée pour un projet formation.</p>
-                    <p class="mb-0">Contexte sur notre emploiyeur fictif : </p>
-                    <p class="mb-0">Je suis CEO d’une boite qui s’occupe de faire des statistiques sur l’emploi dans le secteur du développement informatique et de la data à Paris, Lyon, Toulouse, Nantes et Bordeaux. 
-                        Je m’intéresse tout particulièrement aux différences de salaires entre ces métiers + villes.
-                        Je vous mandate afin de me fournir une étude sur ce marché à présenter sous forme de Dashboard.</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-
           </div>
+
+          {% if resultats %}
+          <!-- Résultats du machine learning -->
+          <div class="row">
+            <div class="col-lg-5 mb-4">
+              <div class="card shadow h-100">
+                <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Tranches de salaire (k-means, k = 3, toutes villes)</h6></div>
+                <div class="card-body">
+                  <table class="table table-sm mb-0">
+                    <thead><tr><th>Tranche</th><th class="text-right">Salaire min moyen</th><th class="text-right">Salaire max moyen</th><th class="text-right">Annonces</th></tr></thead>
+                    <tbody>
+                    {% for t in resultats.tranches.tous %}
+                      <tr><td>{{ t.tranche }}</td>
+                          <td class="text-right">{{ "{:,.0f}".format(t.salaire_min).replace(",", " ") }}&nbsp;€</td>
+                          <td class="text-right">{{ "{:,.0f}".format(t.salaire_max).replace(",", " ") }}&nbsp;€</td>
+                          <td class="text-right">{{ t.quantite }}</td></tr>
+                    {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-7 mb-4">
+              <div class="card shadow h-100">
+                <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Prédire la tranche de salaire : meilleur modèle vs baseline</h6></div>
+                <div class="card-body">
+                  <table class="table table-sm mb-2">
+                    <thead><tr><th>Jeu de données</th><th>k</th><th>Meilleur modèle</th><th class="text-right">Accuracy test</th><th class="text-right">Baseline</th><th class="text-right">F1 macro</th></tr></thead>
+                    <tbody>
+                    {% for m in resultats.modeles %}
+                      <tr><td>{{ m.jeu }}</td><td>{{ m.k }}</td><td>{{ m.meilleur_modele }}</td>
+                          <td class="text-right">{{ "%.2f"|format(m.accuracy_test) }}</td>
+                          <td class="text-right text-gray-600">{{ "%.2f"|format(m.baseline) }}</td>
+                          <td class="text-right">{{ "%.2f"|format(m.f1_macro_test) }}</td></tr>
+                    {% endfor %}
+                    </tbody>
+                  </table>
+                  <p class="small text-gray-600 mb-0">Baseline : toujours prédire la tranche la plus fréquente. Paramètres réglés par validation croisée sur le train ; scores mesurés sur un test jamais vu pendant le réglage.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          {% endif %}
+          {% endif %}
 
         </div>
-
         <!-- /.container-fluid -->
+
 
       </div>
       <!-- End of Main Content -->
@@ -352,8 +251,10 @@
   <script src="/static/vendor/chart.js/Chart.min.js"></script>
 
   <!-- Page level custom scripts -->
-  <script src="/static/js/demo/chart-area-demo.js"></script>
-  <script src="/static/js/demo/chart-pie-demo.js"></script>
+  {% if stats %}
+  <script>window.DASHBOARD = {{ stats|tojson }};</script>
+  <script src="/static/js/dashboard.js"></script>
+  {% endif %}
 
 </body>
 

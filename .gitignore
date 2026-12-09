@@ -8,7 +8,6 @@ venv/
 # Unzipped data (the .7z archives are the committed copies)
 indeed6.json
 data_preprocessing_v12.csv
-topic_20.csv
 
 # Front-end build
 node_modules/
