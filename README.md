@@ -97,7 +97,7 @@ The project was built in 2019 with Python 3.7 and Anaconda. Use **Python 3.10** 
 
 ```bash
 python -m venv .venv
-.venvScriptsactivate          # Windows (macOS/Linux: source .venv/bin/activate)
+.venv\Scripts\activate          # Windows (macOS/Linux: source .venv/bin/activate)
 pip install -r requirements.txt
 ```
 
